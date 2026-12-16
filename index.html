@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pablo Formoso · Desenvolvedor Web</title>
+  <meta name="description" content="Desenvolvedor web: sites, landing pages e sistemas rápidos, bonitos e que convertem." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Tela de carregamento -->
+  <div class="loader" id="loader">
+    <div class="loader__count" id="loaderCount">0</div>
+    <div class="loader__bar"><span id="loaderBar"></span></div>
+  </div>
+
+  <!-- Cursor personalizado -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-dot" id="cursorDot"></div>
+
+  <!-- Fundo animado -->
+  <canvas id="bg"></canvas>
+  <div class="blob blob--1"></div>
+  <div class="blob blob--2"></div>
+  <div class="noise"></div>
+
+  <div class="progress" id="progress"></div>
+
+  <header class="nav" id="nav">
+    <a href="#inicio" class="nav__logo" data-magnetic>&lt;<span>PF</span>/&gt;</a>
+    <nav class="nav__links" id="navLinks">
+      <a href="#sobre">Sobre</a>
+      <a href="#projetos">Projetos</a>
+      <a href="#servicos">Serviços</a>
+      <a href="#contato">Contato</a>
+    </nav>
+    <a href="#contato" class="btn btn--small nav__cta" data-magnetic>Vamos conversar</a>
+    <button class="nav__burger" id="burger" aria-label="Abrir menu"><span></span><span></span></button>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="inicio">
+      <p class="hero__tag mono"><span class="pulse"></span> Disponível para novos projetos</p>
+      <h1 class="hero__title">
+        <span class="line"><span class="word">Eu crio</span></span>
+        <span class="line"><span class="word gradient-text">sites que</span></span>
+        <span class="line"><span class="word"><span id="typed"></span><span class="caret">|</span></span></span>
+      </h1>
+      <p class="hero__sub">Olá, eu sou <strong>Pablo Formoso</strong>, desenvolvedor web. Transformo ideias em sites rápidos, bonitos e feitos pra vender.</p>
+      <div class="hero__actions">
+        <a href="#projetos" class="btn" data-magnetic><span>Ver projetos</span></a>
+        <a href="#contato" class="btn btn--ghost" data-magnetic><span>Pedir orçamento</span></a>
+      </div>
+      <div class="hero__scroll mono">role <span class="hero__mouse"><span></span></span></div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee">
+      <div class="marquee__track">
+        <span>HTML</span><i>✦</i><span>CSS</span><i>✦</i><span>JavaScript</span><i>✦</i><span>React</span><i>✦</i><span>Next.js</span><i>✦</i><span>Node.js</span><i>✦</i><span>TypeScript</span><i>✦</i><span>Tailwind</span><i>✦</i><span>Figma</span><i>✦</i><span>WordPress</span><i>✦</i>
+        <span>HTML</span><i>✦</i><span>CSS</span><i>✦</i><span>JavaScript</span><i>✦</i><span>React</span><i>✦</i><span>Next.js</span><i>✦</i><span>Node.js</span><i>✦</i><span>TypeScript</span><i>✦</i><span>Tailwind</span><i>✦</i><span>Figma</span><i>✦</i><span>WordPress</span><i>✦</i>
+      </div>
+    </div>
+
+    <!-- SOBRE -->
+    <section class="section" id="sobre">
+      <div class="section__head reveal">
+        <span class="mono section__num">01</span>
+        <h2>Sobre mim</h2>
+      </div>
+      <div class="about">
+        <div class="about__photo reveal" data-tilt>
+          <div class="about__photo-inner">
+            <!-- Troque pela sua foto: <img src="img/eu.jpg" alt="Pablo Formoso"> -->
+            <span class="about__initials">PF</span>
+          </div>
+          <div class="about__badge mono">Rio Grande<br/>do Sul 🧉</div>
+        </div>
+        <div class="about__text">
+          <p class="reveal big">Sou apaixonado por construir experiências na web que <span class="gradient-text">as pessoas lembram</span>.</p>
+          <p class="reveal">Sou o Pablo, tenho 24 anos, sou do interior do Rio Grande do Sul e estudo desenvolvimento front-end com foco em JavaScript, React e Node.js.</p>
+          <p class="reveal">Estou construindo minha base técnica com projetos práticos, cuidando de boas práticas, código organizado e interfaces bem feitas. Busco oportunidades para aprender na prática e crescer na área.</p>
+          <div class="stats">
+            <div class="stat reveal"><strong data-count="40">0</strong><span>+ projetos entregues</span></div>
+            <div class="stat reveal"><strong data-count="25">0</strong><span>+ clientes felizes</span></div>
+            <div class="stat reveal"><strong data-count="100">0</strong><span>% responsivo</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="skills">
+        <div class="skill reveal" data-tilt>
+          <div class="skill__icon">⚡</div>
+          <h3>Front-end</h3>
+          <p>HTML, CSS, JavaScript, React, Next.js, Tailwind. Interfaces fluidas e animadas.</p>
+          <div class="skill__bar"><span style="--w:95%"></span></div>
+        </div>
+        <div class="skill reveal" data-tilt>
+          <div class="skill__icon">🛠️</div>
+          <h3>Back-end</h3>
+          <p>Node.js, APIs REST, bancos de dados, autenticação e integrações.</p>
+          <div class="skill__bar"><span style="--w:80%"></span></div>
+        </div>
+        <div class="skill reveal" data-tilt>
+          <div class="skill__icon">🎨</div>
+          <h3>UI / UX</h3>
+          <p>Figma, prototipação, design responsivo e foco em conversão.</p>
+          <div class="skill__bar"><span style="--w:85%"></span></div>
+        </div>
+        <div class="skill reveal" data-tilt>
+          <div class="skill__icon">🚀</div>
+          <h3>Performance & SEO</h3>
+          <p>Nota alta no Lighthouse, otimização de imagens, SEO técnico.</p>
+          <div class="skill__bar"><span style="--w:90%"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJETOS -->
+    <section class="section" id="projetos">
+      <div class="section__head reveal">
+        <span class="mono section__num">02</span>
+        <h2>Projetos em destaque</h2>
+      </div>
+      <div class="projects">
+        <!-- Para colocar print do projeto: troque o <div class="project__art art--1"> por <img src="img/projeto1.jpg" alt=""> -->
+        <article class="project reveal" data-tilt>
+          <div class="project__media"><div class="project__art art--1"><span>Loja Online</span></div></div>
+          <div class="project__body">
+            <div class="project__tags mono"><span>Next.js</span><span>Stripe</span><span>Tailwind</span></div>
+            <h3>E-commerce de moda</h3>
+            <p>Loja completa com carrinho, pagamento e painel admin. Aumentou as vendas online em 3x.</p>
+            <div class="project__links"><a href="#" target="_blank" rel="noopener">Ver site ↗</a><a href="#" target="_blank" rel="noopener">Código ↗</a></div>
+          </div>
+        </article>
+        <article class="project reveal" data-tilt>
+          <div class="project__media"><div class="project__art art--2"><span>Landing Page</span></div></div>
+          <div class="project__body">
+            <div class="project__tags mono"><span>HTML</span><span>GSAP</span><span>SEO</span></div>
+            <h3>Landing page para clínica</h3>
+            <p>Página de alta conversão com agendamento pelo WhatsApp e nota 100 no Lighthouse.</p>
+            <div class="project__links"><a href="#" target="_blank" rel="noopener">Ver site ↗</a><a href="#" target="_blank" rel="noopener">Código ↗</a></div>
+          </div>
+        </article>
+        <article class="project reveal" data-tilt>
+          <div class="project__media"><div class="project__art art--3"><span>Dashboard</span></div></div>
+          <div class="project__body">
+            <div class="project__tags mono"><span>React</span><span>Node.js</span><span>PostgreSQL</span></div>
+            <h3>Sistema de gestão</h3>
+            <p>Painel com gráficos, controle de estoque e relatórios para pequenas empresas.</p>
+            <div class="project__links"><a href="#" target="_blank" rel="noopener">Ver site ↗</a><a href="#" target="_blank" rel="noopener">Código ↗</a></div>
+          </div>
+        </article>
+        <article class="project reveal" data-tilt>
+          <div class="project__media"><div class="project__art art--4"><span>Portfólio</span></div></div>
+          <div class="project__body">
+            <div class="project__tags mono"><span>Astro</span><span>Three.js</span></div>
+            <h3>Site para fotógrafo</h3>
+            <p>Galeria imersiva com transições suaves e carregamento inteligente de imagens.</p>
+            <div class="project__links"><a href="#" target="_blank" rel="noopener">Ver site ↗</a><a href="#" target="_blank" rel="noopener">Código ↗</a></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SERVIÇOS -->
+    <section class="section" id="servicos">
+      <div class="section__head reveal">
+        <span class="mono section__num">03</span>
+        <h2>Serviços & preços</h2>
+      </div>
+      <div class="pricing">
+        <div class="plan reveal" data-tilt>
+          <h3>Landing Page</h3>
+          <p class="plan__desc">Uma página focada em converter visitante em cliente.</p>
+          <div class="plan__price"><small>a partir de</small>R$ 800</div>
+          <ul>
+            <li>Design exclusivo e responsivo</li>
+            <li>Animações suaves</li>
+            <li>Botão de WhatsApp</li>
+            <li>SEO básico</li>
+            <li>Entrega em até 7 dias</li>
+          </ul>
+          <a href="#contato" class="btn btn--ghost btn--full" data-plan="Landing Page"><span>Quero esse</span></a>
+        </div>
+        <div class="plan plan--featured reveal" data-tilt>
+          <div class="plan__ribbon mono">Mais pedido</div>
+          <h3>Site Completo</h3>
+          <p class="plan__desc">Site institucional com várias páginas para sua empresa.</p>
+          <div class="plan__price"><small>a partir de</small>R$ 1.800</div>
+          <ul>
+            <li>Até 6 páginas</li>
+            <li>Painel para editar conteúdo</li>
+            <li>Blog integrado</li>
+            <li>SEO avançado + Google Analytics</li>
+            <li>Domínio e hospedagem configurados</li>
+          </ul>
+          <a href="#contato" class="btn btn--full" data-plan="Site Completo"><span>Quero esse</span></a>
+        </div>
+        <div class="plan reveal" data-tilt>
+          <h3>Sob Medida</h3>
+          <p class="plan__desc">E-commerce, sistema web ou o que você imaginar.</p>
+          <div class="plan__price"><small>valor</small>A combinar</div>
+          <ul>
+            <li>Loja virtual ou sistema</li>
+            <li>Integrações e APIs</li>
+            <li>Área de login</li>
+            <li>Pagamentos online</li>
+            <li>Suporte contínuo</li>
+          </ul>
+          <a href="#contato" class="btn btn--ghost btn--full" data-plan="Projeto sob medida"><span>Vamos conversar</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTATO -->
+    <section class="section contact" id="contato">
+      <div class="section__head reveal">
+        <span class="mono section__num">04</span>
+        <h2>Bora tirar sua ideia do papel?</h2>
+      </div>
+      <div class="contact__grid">
+        <div class="contact__info reveal">
+          <p class="big">Me conta sobre o seu projeto. Respondo em <span class="gradient-text">até 24h</span>.</p>
+          <a class="contact__link" href="mailto:contato.formoso@gmail.com" data-magnetic>✉️ contato.formoso@gmail.com</a>
+          <a class="contact__link" href="https://wa.me/5500000000000" target="_blank" rel="noopener" data-magnetic>💬 WhatsApp</a>
+          <div class="socials">
+            <a href="https://github.com/PabloRFormoso" target="_blank" rel="noopener" data-magnetic>GitHub</a>
+            <a href="https://www.linkedin.com/in/pablorformoso" target="_blank" rel="noopener" data-magnetic>LinkedIn</a>
+            <a href="https://instagram.com/_pabloFomroso_" target="_blank" rel="noopener" data-magnetic>Instagram</a>
+          </div>
+        </div>
+        <form class="form reveal" id="contactForm">
+          <div class="field"><input type="text" id="nome" required placeholder=" " /><label for="nome">Seu nome</label></div>
+          <div class="field"><input type="email" id="email" required placeholder=" " /><label for="email">Seu email</label></div>
+          <div class="field">
+            <select id="tipo">
+              <option>Landing Page</option>
+              <option>Site Completo</option>
+              <option>Projeto sob medida</option>
+              <option>Outro</option>
+            </select>
+            <label for="tipo" class="label--fixed">Tipo de projeto</label>
+          </div>
+          <div class="field"><textarea id="mensagem" rows="4" required placeholder=" "></textarea><label for="mensagem">Conte sobre o projeto</label></div>
+          <button type="submit" class="btn btn--full" data-magnetic><span>Enviar pelo WhatsApp →</span></button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="mono">© <span id="year"></span> Pablo Formoso · Feito com código e café ☕</p>
+    <a href="#inicio" class="mono" data-magnetic>Voltar ao topo ↑</a>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
