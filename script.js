@@ -1,7 +1,7 @@
 // =========================================================
 // CONFIGURAÇÃO — troque pelo seu número (DDI + DDD + número)
 // =========================================================
-const WHATSAPP = "5500000000000";
+const WHATSAPP = "5551983575897";
 const TYPED_WORDS = ["vendem.", "encantam.", "convertem.", "voam."];
 
 const isTouch = window.matchMedia("(hover: none)").matches;
