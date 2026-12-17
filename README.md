@@ -28,9 +28,14 @@ Fiz o site inteiro em HTML, CSS e JavaScript puros, sem framework e sem bibliote
 ## Estrutura
 
 ```
-├── index.html   # conteúdo e estrutura
-├── style.css    # visual (cores em :root, no topo do arquivo)
-└── script.js    # animações e interações
+├── index.html          # conteúdo e estrutura
+├── css/
+│   └── style.css       # visual (cores em :root, no topo do arquivo)
+├── js/
+│   └── script.js       # animações e interações
+└── assets/
+    ├── favicon.svg     # ícone da aba
+    └── img/            # fotos e prints dos projetos
 ```
 
 ## Como rodar localmente
