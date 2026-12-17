@@ -214,3 +214,36 @@ document.getElementById("contactForm").addEventListener("submit", (e) => {
   const msg = `Olá! Me chamo ${v("nome")} (${v("email")}).\nTenho interesse em: *${v("tipo")}*\n\n${v("mensagem")}`;
   window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
 });
+
+/* ---------- Preview automático dos sites nos projetos ----------
+   Tira um print do link "Ver site" de cada card e coloca por cima do fundo colorido.
+   Se o card já tiver um <img> próprio dentro de .project__media, ele é mantido.
+   Para forçar outra imagem/URL: <article class="project" data-preview="https://...">  */
+document.querySelectorAll(".project").forEach((card) => {
+  const media = card.querySelector(".project__media");
+  if (!media || media.querySelector("img")) return;
+  const link = card.dataset.preview || card.querySelector(".project__links a[href^='http']")?.href;
+  if (!link) return;
+
+  const W = 1280;
+  const shotUrl = (n) => `https://s.wordpress.com/mshots/v1/${encodeURIComponent(link)}?w=${W}&h=800&r=${n}`;
+  const img = new Image();
+  img.className = "project__shot";
+  img.alt = `Preview do site ${new URL(link).hostname}`;
+  img.loading = "lazy";
+  img.decoding = "async";
+
+  let tries = 0;
+  img.addEventListener("load", () => {
+    // Na primeira visita o serviço devolve uma imagem "gerando preview": tenta de novo depois.
+    if (img.naturalWidth !== W) {
+      if (++tries <= 4) setTimeout(() => { img.src = shotUrl(tries); }, 3000);
+      return;
+    }
+    img.classList.add("is-loaded");
+  });
+  img.addEventListener("error", () => img.remove());
+
+  media.appendChild(img);
+  img.src = shotUrl(0);
+});

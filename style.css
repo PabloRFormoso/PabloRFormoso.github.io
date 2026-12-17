@@ -259,7 +259,9 @@ body.ready .hero__actions { transition-delay: .55s; }
 .projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
 .project { overflow: hidden; }
 .project:nth-child(even) { margin-top: 80px; }
-.project__media { aspect-ratio: 16/10; overflow: hidden; }
+.project__media { aspect-ratio: 16/10; overflow: hidden; position: relative; }
+.project__media .project__shot { position: absolute; inset: 0; object-position: top center; opacity: 0; transition: opacity .6s var(--ease), transform 1s var(--ease); }
+.project__media .project__shot.is-loaded { opacity: 1; }
 .project__media img, .project__art { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
 .project:hover .project__media img, .project:hover .project__art { transform: scale(1.08); }
 .project__art { display: grid; place-items: center; position: relative; }
