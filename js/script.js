@@ -174,33 +174,198 @@ if (!isTouch && !reduceMotion) {
   });
 }
 
-/* ---------- Nav: fundo ao rolar, link ativo, barra de progresso ---------- */
-const nav = document.getElementById("nav");
+/* ---------- Barra de progresso ---------- */
 const progress = document.getElementById("progress");
-const links = [...document.querySelectorAll(".nav__links a")];
-const sections = links.map((a) => document.querySelector(a.getAttribute("href")));
 const onScroll = () => {
-  const y = scrollY;
-  nav.classList.toggle("scrolled", y > 40);
-  progress.style.transform = `scaleX(${y / (document.documentElement.scrollHeight - innerHeight)})`;
-  let current = -1;
-  sections.forEach((s, i) => { if (s.offsetTop - innerHeight / 2 <= y) current = i; });
-  links.forEach((a, i) => a.classList.toggle("active", i === current));
+  progress.style.transform = `scaleX(${scrollY / (document.documentElement.scrollHeight - innerHeight)})`;
 };
 addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
-/* ---------- Menu mobile ---------- */
-const burger = document.getElementById("burger");
-const navLinks = document.getElementById("navLinks");
-burger.addEventListener("click", () => {
-  burger.classList.toggle("open");
-  navLinks.classList.toggle("open");
-});
-links.forEach((a) => a.addEventListener("click", () => {
-  burger.classList.remove("open");
-  navLinks.classList.remove("open");
-}));
+/* ---------- Topo: bonequinho puxando uma corda de 0 e 1 ---------- */
+(() => {
+  const cv = document.getElementById("puller");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  const css = getComputedStyle(document.documentElement);
+  const C = {
+    text: css.getPropertyValue("--text").trim() || "#f2f2f7",
+    muted: css.getPropertyValue("--muted").trim() || "#9a9aae",
+    a1: css.getPropertyValue("--accent").trim() || "#7c5cff",
+    a2: css.getPropertyValue("--accent-2").trim() || "#00e0c6",
+    a3: css.getPropertyValue("--accent-3").trim() || "#ff4d9d",
+  };
+  const H = 160, GROUND = H - 10;
+  const HIP_X = 70, HIP_Y = GROUND - 50;
+  const LEG = 27, TORSO = 40, HEAD = 11, ARM = 27;
+  const ROPE_Y = GROUND - 66;
+  const GAP = 19;                    // espaço entre um bit e outro na corda
+  const HALF = 0.55;                 // duração de uma puxada (s) — uma mão por vez
+  let W = 0, dpr = 1;
+
+  const resize = () => {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = cv.clientWidth;
+    cv.width = W * dpr; cv.height = H * dpr;
+  };
+  resize();
+  addEventListener("resize", resize);
+
+  // Corda de bits
+  const newBit = () => {
+    const r = Math.random();
+    return { ch: Math.random() < 0.5 ? "0" : "1", color: r < 0.12 ? C.a2 : r < 0.22 ? C.a1 : r < 0.27 ? C.a3 : C.muted };
+  };
+  const rope = Array.from({ length: 120 }, newBit);
+  let offset = 0;
+  const fallen = [];                 // bits que já foram puxados e caem atrás dele
+
+  const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  // "Cotovelo/joelho": acha a junta entre dois pontos com dois segmentos de tamanho L
+  const joint = (ax, ay, bx, by, L, dir) => {
+    const dx = bx - ax, dy = by - ay;
+    const d = Math.min(Math.hypot(dx, dy), 2 * L - 0.01);
+    const h = Math.sqrt(L * L - (d / 2) * (d / 2));
+    const mx = ax + dx / 2, my = ay + dy / 2;
+    const nx = -dy / (Math.hypot(dx, dy) || 1), ny = dx / (Math.hypot(dx, dy) || 1);
+    const p1 = [mx + nx * h, my + ny * h], p2 = [mx - nx * h, my - ny * h];
+    return dir(p1, p2) ? p1 : p2;
+  };
+  const line = (pts, color, w) => {
+    ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.stroke();
+  };
+
+  let prevGrip = null, prevHand = -1, last = performance.now(), running = true;
+
+  const frame = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const t = now / 1000;
+
+    // Fase da puxada: a cada meia volta troca a mão que segura a corda
+    const k = Math.floor(t / HALF), u = (t / HALF) % 1, e = ease(u);
+    const yank = Math.sin(Math.PI * u);
+    const lean = (-14 - 20 * yank) * Math.PI / 180;          // joga o corpo pra trás
+    const hipX = HIP_X - 6 * yank, hipY = HIP_Y + 4 * yank;   // agacha um pouco
+    const shX = hipX + TORSO * Math.sin(lean), shY = hipY - TORSO * Math.cos(lean);
+    const hdX = hipX + (TORSO + HEAD + 4) * Math.sin(lean), hdY = hipY - (TORSO + HEAD + 4) * Math.cos(lean);
+
+    const reach = shX + 2 * ARM - 6, chest = shX + 12;
+    const gripX = lerp(reach, chest, e);                      // mão que puxa
+    const freeX = lerp(chest, reach, e), freeY = ROPE_Y - 14 * yank; // mão que volta pra frente
+    const gripHand = k % 2;
+
+    // A corda anda exatamente o quanto a mão puxou
+    if (prevHand === gripHand && prevGrip !== null) offset += Math.max(0, prevGrip - gripX);
+    prevGrip = gripX; prevHand = gripHand;
+    const anchor = chest;
+    while (offset >= GAP) {
+      offset -= GAP;
+      const b = rope.shift();
+      rope.push(newBit());
+      fallen.push({ ...b, x: anchor, y: ROPE_Y, vx: -25 - Math.random() * 60, vy: -90 - Math.random() * 110, rot: 0, vr: (Math.random() - 0.5) * 12, age: 0 });
+      if (fallen.length > 70) fallen.shift();
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    // chão
+    const g = ctx.createLinearGradient(0, 0, W, 0);
+    g.addColorStop(0, "rgba(255,255,255,0.18)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, GROUND, W, 1);
+
+    // bits caídos (pilha atrás do boneco)
+    ctx.font = "600 16px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let i = fallen.length - 1; i >= 0; i--) {
+      const p = fallen[i];
+      p.age += dt;
+      if (p.y < GROUND - 7 || p.vy < 0) {
+        p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+        if (p.y >= GROUND - 7 && p.vy > 0) {
+          p.y = GROUND - 7;
+          if (p.vy > 140) { p.vy *= -0.35; p.vx *= 0.5; p.vr *= 0.5; } else { p.vy = 0; p.vx = 0; p.vr = 0; }
+        }
+      }
+      if (p.x < 6) { p.x = 6; p.vx = Math.abs(p.vx) * 0.3; }
+      const alpha = Math.max(0, Math.min(1, (5 - p.age) / 1.5));
+      if (alpha <= 0) { fallen.splice(i, 1); continue; }
+      ctx.save(); ctx.globalAlpha = alpha; ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.color; ctx.fillText(p.ch, 0, 0); ctx.restore();
+    }
+
+    // corda de bits: ondula e treme a cada puxão
+    ctx.font = "700 20px 'JetBrains Mono', monospace";
+    const handFront = Math.max(gripX, freeX);
+    const ropeY = (x) => ROPE_Y + Math.sin(x * 0.045 - t * 7) * (2 + 3 * yank) * Math.min(1, (x - gripX) / 120);
+    // pedaço de corda entre a mão e o primeiro bit
+    ctx.strokeStyle = C.a2; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.moveTo(gripX, ROPE_Y);
+    for (let x = gripX; x < Math.min(W, gripX + 40); x += 4) ctx.lineTo(x, ropeY(x));
+    ctx.stroke();
+    for (let i = 0; i < rope.length; i++) {
+      const x = anchor + (i + 1) * GAP - offset;
+      if (x < handFront + 10) continue;
+      if (x > W + 20) break;
+      const fade = Math.min(1, (W - x) / (W * 0.35));
+      if (fade <= 0) continue;
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = rope[i].color;
+      ctx.fillText(rope[i].ch, x, ropeY(x));
+    }
+    ctx.globalAlpha = 1;
+
+    // pernas: pé da frente travado, pé de trás dando passinhos
+    const step = Math.sin(t * Math.PI / HALF);
+    const footF = [hipX + 30, GROUND - 2];
+    const footB = [hipX + 4 + 8 * step, GROUND - 2 - Math.max(0, step) * 6];
+    const knee = (f) => joint(hipX, hipY, f[0], f[1], LEG, (a, b) => a[0] > b[0]);
+    const kF = knee(footF), kB = knee(footB);
+    line([[hipX, hipY], kB, footB, [footB[0] + 7, footB[1]]], C.muted, 5);
+
+    // braço de trás (mão livre) — mais apagado, dá profundidade
+    const fh = gripHand === 0 ? [freeX, freeY] : [gripX, ROPE_Y];
+    const nh = gripHand === 0 ? [gripX, ROPE_Y] : [freeX, freeY];
+    const elbow = (h) => joint(shX, shY, h[0], h[1], ARM, (a, b) => a[1] > b[1]);
+    line([[shX, shY], elbow(fh), fh], C.muted, 5);
+
+    // corpo, perna da frente, cabeça
+    line([[hipX, hipY], kF, footF, [footF[0] + 7, footF[1]]], C.text, 5.5);
+    line([[hipX, hipY], [shX, shY]], C.text, 6);
+    ctx.fillStyle = C.text;
+    ctx.beginPath(); ctx.arc(hdX, hdY, HEAD, 0, Math.PI * 2); ctx.fill();
+    // olhinho olhando pra corda + gota de suor no esforço
+    ctx.fillStyle = "#07070c";
+    ctx.beginPath(); ctx.arc(hdX + 5, hdY - 1, 1.8, 0, Math.PI * 2); ctx.fill();
+    if (yank > 0.6) {
+      ctx.fillStyle = C.a2; ctx.globalAlpha = (yank - 0.6) * 2.5;
+      ctx.beginPath(); ctx.arc(hdX - 13, hdY - 6 + (1 - yank) * 20, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // braço da frente
+    line([[shX, shY], elbow(nh), nh], C.text, 5.5);
+    // mãos
+    ctx.fillStyle = C.text;
+    [fh, nh].forEach((h) => { ctx.beginPath(); ctx.arc(h[0], h[1], 4, 0, Math.PI * 2); ctx.fill(); });
+
+    if (running) requestAnimationFrame(frame);
+  };
+
+  // pausa quando o topo sai da tela (economiza bateria)
+  new IntersectionObserver(([en]) => {
+    const was = running;
+    running = en.isIntersecting;
+    if (running && !was) { last = performance.now(); requestAnimationFrame(frame); }
+  }).observe(cv);
+
+  requestAnimationFrame(frame);
+})();
 
 /* ---------- Botões dos planos já escolhem o tipo no formulário ---------- */
 document.querySelectorAll("[data-plan]").forEach((btn) => {
