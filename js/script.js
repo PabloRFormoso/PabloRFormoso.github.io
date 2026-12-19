@@ -182,6 +182,39 @@ const onScroll = () => {
 addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
+/* ---------- Menu hambúrguer ---------- */
+(() => {
+  const btn = document.getElementById("menuBtn");
+  const menu = document.getElementById("menu");
+  if (!btn || !menu) return;
+  const links = [...menu.querySelectorAll(".menu__links a")];
+  const sections = links.map((a) => document.querySelector(a.getAttribute("href")));
+
+  const setOpen = (open) => {
+    btn.classList.toggle("open", open);
+    menu.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", open);
+    btn.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+    menu.setAttribute("aria-hidden", !open);
+  };
+  btn.addEventListener("click", () => setOpen(!menu.classList.contains("open")));
+  menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
+  // clicou fora do menu, fecha
+  document.addEventListener("click", (e) => {
+    if (menu.classList.contains("open") && !menu.contains(e.target) && !btn.contains(e.target)) setOpen(false);
+  });
+
+  // Marca no menu a seção que está na tela
+  const markActive = () => {
+    let current = 0;
+    sections.forEach((s, i) => { if (s && s.offsetTop - innerHeight / 2 <= scrollY) current = i; });
+    links.forEach((a, i) => a.classList.toggle("active", i === current));
+  };
+  addEventListener("scroll", markActive, { passive: true });
+  markActive();
+})();
+
 /* ---------- Topo: bonequinho puxando uma corda de 0 e 1 ---------- */
 (() => {
   const cv = document.getElementById("puller");

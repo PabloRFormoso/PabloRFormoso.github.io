@@ -36,6 +36,19 @@
     <canvas class="puller__canvas" id="puller"></canvas>
   </div>
 
+  <!-- Menu hambúrguer: abre uma lista pequena embaixo do botão -->
+  <button class="menu-btn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+  <nav class="menu" id="menu" aria-hidden="true">
+    <ul class="menu__links">
+      <li><a href="#inicio"><span class="mono">00</span>Início</a></li>
+      <li><a href="#sobre"><span class="mono">01</span>Sobre</a></li>
+      <li><a href="#projetos"><span class="mono">02</span>Projetos</a></li>
+      <li><a href="#servicos"><span class="mono">03</span>Serviços</a></li>
+      <li><a href="#contato"><span class="mono">04</span>Contato</a></li>
+    </ul>
+    <a href="#contato" class="btn menu__cta"><span>Vamos conversar</span></a>
+  </nav>
+
   <main>
     <!-- HERO -->
     <section class="hero" id="inicio">
