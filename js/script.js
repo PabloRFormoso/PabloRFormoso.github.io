@@ -201,12 +201,15 @@ onScroll();
   const ROPE_Y = GROUND - 66;
   const GAP = 19;                    // espaço entre um bit e outro na corda
   const HALF = 0.55;                 // duração de uma puxada (s) — uma mão por vez
-  let W = 0, dpr = 1;
+  let W = 0, dpr = 1, SC = 1;        // SC: escala do desenho (menor no celular)
 
   const resize = () => {
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = cv.clientWidth;
-    cv.width = W * dpr; cv.height = H * dpr;
+    const cw = cv.clientWidth;
+    SC = cw < 600 ? 0.66 : 1;
+    cv.style.height = `${H * SC}px`;
+    W = cw / SC;                     // largura "lógica" do desenho
+    cv.width = cw * dpr; cv.height = H * SC * dpr;
   };
   resize();
   addEventListener("resize", resize);
@@ -240,16 +243,43 @@ onScroll();
   };
 
   let prevGrip = null, prevHand = -1, last = performance.now(), running = true;
+  let phase = 0, speed = 1, target = 1, power = 0, hint = 1, touched = false;
+
+  // Interação: mouse perto = ele puxa mais rápido; clique/toque = puxão forte
+  addEventListener("mousemove", (ev) => {
+    const r = cv.getBoundingClientRect();
+    const x = (ev.clientX - r.left) / SC, y = (ev.clientY - r.top) / SC;
+    const d = Math.hypot(x - HIP_X, y - (HIP_Y - 20));
+    target = 1 + 1.6 * Math.max(0, 1 - d / 380);
+  }, { passive: true });
+  document.addEventListener("mouseleave", () => { target = 1; });
+
+  cv.addEventListener("pointerdown", () => {
+    touched = true;
+    power = 1;
+    speed = 3.2;
+    for (let i = 0; i < 16; i++) {   // um monte de bits voando
+      const b = rope.shift();
+      rope.push(newBit());
+      fallen.push({ ...b, x: HIP_X + 40, y: ROPE_Y, vx: -60 - Math.random() * 220, vy: -200 - Math.random() * 260, rot: 0, vr: (Math.random() - 0.5) * 24, age: 0 });
+    }
+    while (fallen.length > 110) fallen.shift();
+  });
 
   const frame = (now) => {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const t = now / 1000;
 
+    speed += (target - speed) * Math.min(1, dt * 3);
+    power = Math.max(0, power - dt * 1.4);
+    if (touched) hint = Math.max(0, hint - dt * 2);
+    phase += (dt / HALF) * speed;
+
     // Fase da puxada: a cada meia volta troca a mão que segura a corda
-    const k = Math.floor(t / HALF), u = (t / HALF) % 1, e = ease(u);
+    const k = Math.floor(phase), u = phase % 1, e = ease(u);
     const yank = Math.sin(Math.PI * u);
-    const lean = (-14 - 20 * yank) * Math.PI / 180;          // joga o corpo pra trás
+    const lean = (-14 - (20 + 22 * power) * yank) * Math.PI / 180; // joga o corpo pra trás
     const hipX = HIP_X - 6 * yank, hipY = HIP_Y + 4 * yank;   // agacha um pouco
     const shX = hipX + TORSO * Math.sin(lean), shY = hipY - TORSO * Math.cos(lean);
     const hdX = hipX + (TORSO + HEAD + 4) * Math.sin(lean), hdY = hipY - (TORSO + HEAD + 4) * Math.cos(lean);
@@ -268,10 +298,10 @@ onScroll();
       const b = rope.shift();
       rope.push(newBit());
       fallen.push({ ...b, x: anchor, y: ROPE_Y, vx: -25 - Math.random() * 60, vy: -90 - Math.random() * 110, rot: 0, vr: (Math.random() - 0.5) * 12, age: 0 });
-      if (fallen.length > 70) fallen.shift();
+      if (fallen.length > 110) fallen.shift();
     }
 
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(dpr * SC, 0, 0, dpr * SC, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
     // chão
@@ -303,11 +333,6 @@ onScroll();
     ctx.font = "700 20px 'JetBrains Mono', monospace";
     const handFront = Math.max(gripX, freeX);
     const ropeY = (x) => ROPE_Y + Math.sin(x * 0.045 - t * 7) * (2 + 3 * yank) * Math.min(1, (x - gripX) / 120);
-    // pedaço de corda entre a mão e o primeiro bit
-    ctx.strokeStyle = C.a2; ctx.lineWidth = 2; ctx.beginPath();
-    ctx.moveTo(gripX, ROPE_Y);
-    for (let x = gripX; x < Math.min(W, gripX + 40); x += 4) ctx.lineTo(x, ropeY(x));
-    ctx.stroke();
     for (let i = 0; i < rope.length; i++) {
       const x = anchor + (i + 1) * GAP - offset;
       if (x < handFront + 10) continue;
@@ -321,7 +346,7 @@ onScroll();
     ctx.globalAlpha = 1;
 
     // pernas: pé da frente travado, pé de trás dando passinhos
-    const step = Math.sin(t * Math.PI / HALF);
+    const step = Math.sin(phase * Math.PI);
     const footF = [hipX + 30, GROUND - 2];
     const footB = [hipX + 4 + 8 * step, GROUND - 2 - Math.max(0, step) * 6];
     const knee = (f) => joint(hipX, hipY, f[0], f[1], LEG, (a, b) => a[0] > b[0]);
@@ -342,7 +367,7 @@ onScroll();
     // olhinho olhando pra corda + gota de suor no esforço
     ctx.fillStyle = "#07070c";
     ctx.beginPath(); ctx.arc(hdX + 5, hdY - 1, 1.8, 0, Math.PI * 2); ctx.fill();
-    if (yank > 0.6) {
+    if (yank > 0.6 && (speed > 1.3 || power > 0)) {
       ctx.fillStyle = C.a2; ctx.globalAlpha = (yank - 0.6) * 2.5;
       ctx.beginPath(); ctx.arc(hdX - 13, hdY - 6 + (1 - yank) * 20, 2.2, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
@@ -353,6 +378,17 @@ onScroll();
     // mãos
     ctx.fillStyle = C.text;
     [fh, nh].forEach((h) => { ctx.beginPath(); ctx.arc(h[0], h[1], 4, 0, Math.PI * 2); ctx.fill(); });
+
+    // dica até a primeira vez que clicarem
+    if (hint > 0) {
+      ctx.globalAlpha = hint * (0.55 + 0.25 * Math.sin(t * 3));
+      ctx.fillStyle = C.muted;
+      ctx.font = "500 12px 'JetBrains Mono', monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(isTouch ? "← toca nele" : "← clica nele", HIP_X + 34, 18);
+      ctx.textAlign = "center";
+      ctx.globalAlpha = 1;
+    }
 
     if (running) requestAnimationFrame(frame);
   };
